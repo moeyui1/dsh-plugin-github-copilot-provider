@@ -28,7 +28,7 @@ https://raw.githubusercontent.com/moeyui1/dsh-plugin-github-copilot-provider/mai
 2. Click **Sign in to GitHub**. For a personal github.com account, leave the enterprise domain blank. Open the GitHub link, enter the device code, and approve the request.
 3. When the spinner disappears, choose a Copilot model in your conversation. A green dot indicates that your sign-in is saved.
 
-The model list updates when the plugin starts or your sign-in changes. If the account list is unavailable, the plugin falls back to the default catalog, filtered by cached account access when available. Open **Manage** on the provider card to switch accounts or sign out locally.
+The model list updates when the plugin starts or your sign-in changes. To check for newly available models without signing in again, click **Fetch available models** on the GitHub Copilot card. If the account list is unavailable, the plugin falls back to the default catalog, filtered by cached account access when available. Open **Manage** on the provider card to switch accounts or sign out locally.
 
 ## Uninstall
 

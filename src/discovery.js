@@ -14,7 +14,8 @@ export function bindAccountDiscovery(ctx, sync) {
     original = discover;
     wrapped = async (request, signal) => {
       if (request.provider !== 'github-copilot' || request.apiKey) return discover(request, signal);
-      await sync.running;
+      signal?.throwIfAborted();
+      await (sync.running ?? sync.trigger({ persist: false }));
       signal?.throwIfAborted();
       const models = await discover(request, signal);
       const allowed = sync.discoveryIds;

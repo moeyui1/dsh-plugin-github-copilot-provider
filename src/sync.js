@@ -36,15 +36,18 @@ export class ModelSync {
     this.lifetime = new AbortController();
   }
 
-  trigger() {
+  trigger({ persist = true } = {}) {
     if (this.lifetime.signal.aborted) return;
     this.pending = true;
+    this.persistPending ||= persist;
     if (!this.running) {
       this.running = new Promise(resolve => setImmediate(resolve)).then(async () => {
         while (this.pending && !this.lifetime.signal.aborted) {
           this.pending = false;
+          const persist = this.persistPending;
+          this.persistPending = false;
           try {
-            await this.run();
+            await this.run(persist);
           } catch {
             this.state = 'idle';
           }
@@ -95,15 +98,15 @@ export class ModelSync {
     return models;
   }
 
-  async run() {
-    this.discoveryIds = undefined;
+  async run(persist) {
+    this.discoveryIds = new Set();
     const {desc, profile} = this.profile();
     const record = await this.ctx.credentials.readRecord(KEY);
     if (profile?.apiKeyEnv || record?.payload?.type !== 'oauth') {
       // A new OAuth draft has no account catalog to offer before sign-in.
-      if (!profile?.apiKeyEnv && record?.kind !== 'api-key' &&
-          !(await this.ctx.credentials.describe('COPILOT_GITHUB_TOKEN')).configured) {
-        this.discoveryIds = new Set();
+      if (profile?.apiKeyEnv || record?.kind === 'api-key' ||
+          (await this.ctx.credentials.describe('COPILOT_GITHUB_TOKEN')).configured) {
+        this.discoveryIds = undefined;
       }
       this.state = 'idle';
       return;
@@ -132,7 +135,7 @@ export class ModelSync {
     }
     this.discoveryIds = new Set(rows);
     // Discovery also serves the unsaved Add Provider card. Persist only saved routes.
-    if (!profile || this.profile().desc?.revision !== desc?.revision) {
+    if (!persist || !profile || this.profile().desc?.revision !== desc?.revision) {
       this.state = rows.length ? outcome : 'empty';
       return;
     }
