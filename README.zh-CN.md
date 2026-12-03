@@ -4,23 +4,17 @@
 
 在 DeepSeek Harness 里登录 GitHub Copilot，直接选择自己账号可用的模型。
 
-## 快速安装
+## 在 dsh 中安装和更新
 
-安装好 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)后，运行：
-
-```sh
-dsh plugin --profile web add "git+https://github.com/moeyui1/dsh-plugin-github-copilot-provider.git#semver:*"
-```
-
-启动或重启 `dsh web`，刷新页面。已在 Windows 的 dsh `0.2.2-rc.1` 上验证。
-
-## 在 dsh 中检查更新
-
-在侧栏 **插件 → 实验性插件** 启用 **自定义插件索引**，然后在 **发现** 页添加下面的索引地址。刷新索引后，已安装旧版的用户会看到可用更新。
+在 **插件 → 实验性插件** 启用 **自定义插件索引**，打开发现页，添加下面的索引地址。
 
 ```text
 https://raw.githubusercontent.com/moeyui1/dsh-plugin-github-copilot-provider/main/market-index.json
 ```
+
+在 **GitHub Copilot** 卡片上点 **安装** 并确认。以后有新版时，刷新索引，在同一张卡片上点 **更新**，确认目标版本即可。dsh `0.2.2-rc.5` 支持这个更新入口。
+
+如果旧安装只显示 **有新版本**，请检查安装来源。通过本地链接或旧版 `#semver:*` 命令安装的用户，可以从 web profile 移除插件，再从 **发现** 页安装一次。
 
 ## 登录
 

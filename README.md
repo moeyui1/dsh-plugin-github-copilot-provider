@@ -4,23 +4,17 @@ English · [简体中文](./README.zh-CN.md)
 
 Sign in to GitHub Copilot from DeepSeek Harness and choose a model available to your account.
 
-## Quick install
+## Install and update in dsh
 
-With [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) installed, run:
-
-```sh
-dsh plugin --profile web add "git+https://github.com/moeyui1/dsh-plugin-github-copilot-provider.git#semver:*"
-```
-
-Start or restart `dsh web`, then refresh the page. Tested with dsh `0.2.2-rc.1` on Windows.
-
-## Check for updates in dsh
-
-In **Plugins → Experimental plugins**, enable **Custom plugin indexes**. Open **Discover** and add the index URL below. Refresh the index to see whether a newer release is available.
+In **Plugins → Experimental plugins**, enable **Custom plugin indexes**. Open **Discover** and add this index URL.
 
 ```text
 https://raw.githubusercontent.com/moeyui1/dsh-plugin-github-copilot-provider/main/market-index.json
 ```
+
+On the **GitHub Copilot** card, click **Install** and confirm. To update later, refresh the index, click **Update** on the card, and confirm the target version. This update flow is available in dsh `0.2.2-rc.5`.
+
+If an older installation shows **Update available** without an **Update** button, check how it was installed. For a local link or the old `#semver:*` install, remove the plugin from the web profile and install it once from **Discover**.
 
 ## Sign in
 
