@@ -27,3 +27,36 @@ test('the keyed card mounts its login panel only for the selected Copilot provid
     assert.equal(card({provider:'custom-copilot', settingsNs:'llm-pi-ai'}), null);
   }
 });
+
+test('mounting and reopening the saved card refresh credits, ordinary status polls do not', async () => {
+  const effects = [], requests = [];
+  const card = {};
+  const section = { closest: () => card, parentElement: card, nextElementSibling: null };
+  let render, poll, notify, disconnected = false;
+  const React = {
+    createElement: (type, props) => ({type, props}), useRef: () => ({current: section}),
+    useState: value => [value, () => {}], useEffect: effect => effects.push(effect),
+  };
+  const loader = {load: ({factory}) => factory(() => React).apply({slots:{
+    inject: (_, register) => register(), register: (_, component) => { render = component; },
+  }})};
+  const MutationObserver = class {
+    constructor(callback) { notify = callback; }
+    observe(target) { assert.equal(target, card); }
+    disconnect() { disconnected = true; }
+  };
+  runInNewContext(readFileSync(new URL('../src/client.js', import.meta.url), 'utf8'), {
+    window:{__ModuleLoader__:loader}, MutationObserver, setTimeout: callback => { poll = callback; }, clearTimeout() {},
+  });
+  const rpc = {call: async (_, method, payload) => { requests.push(payload.refreshCredits); return {ok:true,value:{}}; }};
+  const panel = render({rpc, provider:{provider:'github-copilot'}});
+  panel.type(panel.props);
+  const dispose = effects[0]();
+  await new Promise(resolve => setImmediate(resolve));
+  await poll();
+  section.nextElementSibling = {}; notify(); notify();
+  section.nextElementSibling = null; notify();
+  section.nextElementSibling = {}; notify();
+  assert.deepEqual(requests, [true, false, true, true]);
+  dispose(); assert.ok(disconnected);
+});

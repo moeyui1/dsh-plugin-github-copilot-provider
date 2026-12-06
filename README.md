@@ -22,7 +22,7 @@ If an older installation shows **Update available** without an **Update** button
 2. Click **Sign in to GitHub**. For a personal github.com account, leave the enterprise domain blank. Open the GitHub link, enter the device code, and approve the request.
 3. When the spinner disappears, choose a Copilot model in your conversation. A green dot indicates that your sign-in is saved.
 
-The signed-in card shows the percentage of AI credits remaining when GitHub provides a personal allowance for your github.com account. Use **Manage → Refresh status** to check again.
+The signed-in card shows the percentage of AI credits remaining when GitHub provides a personal allowance for your github.com account. The balance refreshes each time you open the card or expand **Manage**.
 
 The model list updates when the plugin starts or your sign-in changes. To check for newly available models without signing in again, click **Fetch available models** on the GitHub Copilot card. If the account list is unavailable, the plugin falls back to the default catalog, filtered by cached account access when available. Open **Manage** on the provider card to switch accounts or sign out locally.
 

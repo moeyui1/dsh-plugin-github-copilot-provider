@@ -2,7 +2,7 @@ window.__ModuleLoader__.load({
   id: 'dsh-plugin-github-copilot-provider',
   factory(require) {
     const React = require('react');
-    const { createElement: h, useState, useEffect } = React;
+    const { createElement: h, useState, useEffect, useRef } = React;
     const box = { padding: '14px', marginTop: '12px', border: '1px solid var(--dsw-alias-border-main, #8885)', borderRadius: '10px', fontSize: '13px', lineHeight: 1.65 };
     const button = { padding: '5px 12px', borderRadius: '7px', border: '1px solid #8886', background: 'var(--dsw-alias-bg-base, transparent)', color: 'inherit', cursor: 'pointer', font: 'inherit' };
     const muted = { opacity: .7, fontSize: '12px' };
@@ -10,6 +10,7 @@ window.__ModuleLoader__.load({
     const phaseLabels = { starting: '正在启动登录', waiting: '等待授权', authorized: '登录完成', cancelled: '已取消', failed: '登录失败' };
 
     function Panel({ rpc, provider, configured }) {
+      const panel = useRef(null);
       const [state, setState] = useState(null);
       const [error, setError] = useState('');
       const [working, setWorking] = useState(false);
@@ -24,18 +25,30 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         let live = true;
         let timer;
-        const refresh = async () => {
+        const refresh = async (refreshCredits = false) => {
           let pollMs = 1000;
           try {
-            const next = await call('status');
+            const next = await call('status', { refreshCredits });
             if (next.busy || next.modelSync === 'syncing') pollMs = 350;
             if (live) setState(next);
           }
           catch (e) { if (live) setError(e.message); }
           if (live) timer = setTimeout(refresh, pollMs);
         };
-        refresh();
-        return () => { live = false; clearTimeout(timer); };
+        refresh(true);
+        // dsh keeps the slot mounted and inserts the native editor after it when opened.
+        const element = panel.current;
+        const card = element.closest('li');
+        let slot = element;
+        while (card && slot.parentElement !== card) slot = slot.parentElement;
+        let editorOpen = !!slot.nextElementSibling;
+        const observer = new MutationObserver(() => {
+          const open = !!slot.nextElementSibling;
+          if (open && !editorOpen) call('status', { refreshCredits: true }).catch(() => {});
+          editorOpen = open;
+        });
+        if (card) observer.observe(card, { childList: true });
+        return () => { live = false; clearTimeout(timer); observer.disconnect(); };
       }, [rpc]);
       useEffect(() => { setValue(''); }, [state?.attempt?.prompt?.id]);
       const act = async (method, payload) => {
@@ -55,7 +68,7 @@ window.__ModuleLoader__.load({
       useEffect(() => { if (a?.phase === 'authorized') setExpanded(false); }, [a?.phase]);
       const syncing = state?.modelSync === 'syncing';
       const status = state?.busy ? (phaseLabels[a?.phase] ?? '登录进行中') : syncing ? '同步中' : signedIn ? '已登录' : '未登录';
-      return h('section', { style: { fontSize: '13px', lineHeight: 1.6, marginTop: '6px' }, 'aria-label': 'GitHub Copilot 登录' },
+      return h('section', { ref: panel, style: { fontSize: '13px', lineHeight: 1.6, marginTop: '6px' }, 'aria-label': 'GitHub Copilot 登录' },
         h('div', { style: { display: 'flex', alignItems: 'center', gap: '7px' } },
           syncing ? h('svg', { width: 13, height: 13, viewBox: '0 0 16 16', role: 'img', 'aria-label': '正在同步模型' },
             h('circle', { cx: 8, cy: 8, r: 6, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeDasharray: '26 12' },
@@ -66,7 +79,10 @@ window.__ModuleLoader__.load({
             h('span', { style: muted }, `AI Credits 剩余 ${state.credits.percent}%`),
           expanded && signedIn && !apiKeyEnv && state.credits?.state === 'unavailable' &&
             h('span', { style: muted }, '额度暂不可用'),
-          signedIn && !state?.busy && h('button', { type: 'button', 'aria-expanded': expanded, style: { border: 0, padding: '0 5px', background: 'none', color: 'inherit', font: 'inherit', cursor: 'pointer', opacity: .65 }, onClick: () => setExpanded(!expanded) }, expanded ? '收起' : '管理')),
+          signedIn && !state?.busy && h('button', { type: 'button', 'aria-expanded': expanded, style: { border: 0, padding: '0 5px', background: 'none', color: 'inherit', font: 'inherit', cursor: 'pointer', opacity: .65 }, onClick: () => {
+            if (!expanded) call('status', { refreshCredits: true }).catch(() => {});
+            setExpanded(!expanded);
+          } }, expanded ? '收起' : '管理')),
         showControls && apiKeyEnv && h('div', { style: row },
           h('button', { type: 'button', style: button, disabled: busy || !signedIn, onClick: () => act('useOAuth', { ns: provider.settingsNs }) }, '使用 OAuth 登录')),
         showControls && h('div', { style: row },
