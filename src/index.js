@@ -1,5 +1,6 @@
 import { bindAccountDiscovery } from './discovery.js';
 import { LoginController, InputError, KEY } from './controller.js';
+import { CreditBalance } from './credits.js';
 import { ModelSync } from './sync.js';
 
 export const name = 'provider-login';
@@ -9,6 +10,8 @@ const methods = new Set(['status', 'start', 'answer', 'cancel', 'logout', 'useOA
 export function apply(ctx) {
   const controller = new LoginController(ctx);
   const sync = new ModelSync(ctx);
+  const credits = new CreditBalance();
+  ctx.on('dispose', () => credits.clear());
   bindAccountDiscovery(ctx, sync);
   sync.trigger();
   ctx.on('authorization/settled', (key, outcome) => {
@@ -28,7 +31,11 @@ export function apply(ctx) {
         let result;
         try {
           const value = await controller[method](envelope.payload);
-          if (method === 'status') value.modelSync = sync.state;
+          if (method === 'status') {
+            value.modelSync = sync.state;
+            value.credits = credits.read(await ctx.credentials.readRecord(KEY), envelope.payload.refreshCredits === true);
+          }
+          if (method === 'logout') credits.clear();
           if (method === 'useOAuth' || method === 'logout') sync.trigger();
           result = { ok: true, value };
         }

@@ -62,13 +62,17 @@ window.__ModuleLoader__.load({
               h('animateTransform', { attributeName: 'transform', type: 'rotate', from: '0 8 8', to: '360 8 8', dur: '0.8s', repeatCount: 'indefinite' }))) :
           h('span', { role: 'img', 'aria-label': signedIn ? 'GitHub Copilot 已登录' : 'GitHub Copilot 未登录', style: { display: 'inline-block', width: '7px', height: '7px', borderRadius: '50%', background: state?.busy ? '#d99b26' : signedIn ? '#22a06b' : '#999' } }),
           h('span', { role: 'status', 'aria-live': 'polite', style: muted }, state ? status : '加载中…'),
+          signedIn && !apiKeyEnv && !state.busy && state.credits?.state === 'ready' &&
+            h('span', { style: muted }, `AI Credits 剩余 ${state.credits.percent}%`),
+          expanded && signedIn && !apiKeyEnv && state.credits?.state === 'unavailable' &&
+            h('span', { style: muted }, '额度暂不可用'),
           signedIn && !state?.busy && h('button', { type: 'button', 'aria-expanded': expanded, style: { border: 0, padding: '0 5px', background: 'none', color: 'inherit', font: 'inherit', cursor: 'pointer', opacity: .65 }, onClick: () => setExpanded(!expanded) }, expanded ? '收起' : '管理')),
         showControls && apiKeyEnv && h('div', { style: row },
           h('button', { type: 'button', style: button, disabled: busy || !signedIn, onClick: () => act('useOAuth', { ns: provider.settingsNs }) }, '使用 OAuth 登录')),
         showControls && h('div', { style: row },
           h('button', { type: 'button', style: button, disabled: busy || !state?.available, onClick: () => act('start') }, signedIn ? '重新登录' : '登录 GitHub'),
           state?.busy && a && h('button', { type: 'button', style: button, disabled: working, onClick: () => act('cancel', { attemptId: a.id }) }, '取消'),
-          expanded && h('button', { type: 'button', style: button, disabled: working, onClick: () => act('status') }, '刷新状态'),
+          expanded && h('button', { type: 'button', style: button, disabled: working, onClick: () => act('status', { refreshCredits: true }) }, '刷新状态'),
           expanded && credential?.stored && !state.busy && h('button', { type: 'button', style: button, disabled: working, onClick: () => setRemove(!remove) }, '退出登录')),
         signedIn && state.modelSync === 'empty' && h('small', {style: muted}, '账号目录没有兼容模型，现有配置尚未更新。'),
         expanded && signedIn && state.modelSync === 'fallback' && h('small', {style: muted}, '正在使用默认模型列表'),
