@@ -30,7 +30,7 @@ test('the keyed card mounts its login panel only for the selected Copilot provid
 
 test('mounting and reopening the saved card refresh credits, ordinary status polls do not', async () => {
   const effects = [], requests = [];
-  const card = {};
+  const card = { firstElementChild: { firstElementChild:{tagName:'SPAN'}, lastElementChild:{tagName:'SPAN'} } };
   const section = { closest: () => card, parentElement: card, nextElementSibling: null };
   let render, poll, notify, disconnected = false;
   const React = {
