@@ -18,6 +18,15 @@
       },
       "versions": [
         {
+          "version": "0.2.9",
+          "publishTimestamp": 1796553922,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/moeyui1/dsh-plugin-github-copilot-provider.git",
+            "commit": "6afe939ddd504c44de42b34f05008123b3ec6a60"
+          }
+        },
+        {
           "version": "0.2.8",
           "publishTimestamp": 1796553608,
           "source": {
